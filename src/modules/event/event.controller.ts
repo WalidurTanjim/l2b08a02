@@ -42,7 +42,35 @@ const getEvents = async(req: Request, res: Response) => {
                data: result?.rows
           })
      }catch(err: any) {
-          console.error("Create event error:", err); 
+          console.error("Get event error:", err); 
+
+          res.status(500).json({
+               success: false,
+               message: err?.message
+          })
+     }
+}
+
+// getEventById
+const getEventById = async(req: Request, res: Response) => {
+     try{
+          const result = await eventService?.getEventById(req?.params?.id as string);
+          // console.log("Event result from ctrl:", result);
+
+          if(result === null) {
+               return res.status(404).json({
+                    success: false,
+                    message: "event not found"
+               })
+          }
+
+          res.status(200).json({
+               success: true,
+               message: "Event retrieved successfully",
+               data: result
+          })
+     }catch(err: any) {
+          console.error("Get event error:", err); 
 
           res.status(500).json({
                success: false,
@@ -54,4 +82,5 @@ const getEvents = async(req: Request, res: Response) => {
 export const eventController = {
      createEvent,
      getEvents,
+     getEventById,
 }

@@ -25,7 +25,37 @@ const getEvents = async() => {
      return result;
 }
 
+// getEventById
+const getEventById = async(id: string) => {
+     const result = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
+     // console.log("Result from event srv:", result);
+
+     if(result?.rowCount === 0) {
+          return null;
+     }
+
+     const userId = result?.rows[0]?.organizer_id;
+     const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [userId]);
+
+     const { created_at, updated_at, ...rest } = result?.rows[0];
+
+     
+     const author = {
+          id: user?.rows[0]?.id,
+          name: user?.rows[0]?.name,
+          email: user?.rows[0]?.email
+     }
+
+     return {
+          ...rest,
+          organizer: author,
+          created_at,
+          updated_at
+     };
+}
+
 export const eventService = {
      createEvent,
      getEvents,
+     getEventById,
 }
