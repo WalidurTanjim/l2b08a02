@@ -1,4 +1,5 @@
 import app from "./app";
+import initDB from "./config/db";
 import config from "./config/env";
 
 const port = config?.PORT || 5000;
@@ -6,7 +7,7 @@ const port = config?.PORT || 5000;
 // server start function
 const startServer = async () => {
      try {
-          // await initDB();
+          await initDB();
 
           app.listen(port, () => {
                console.log(`Server is running on port ${port}`);
