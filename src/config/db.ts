@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import config from "./env";
 
-const connectionString = config?.CONNECTION_STRING;
+const connectionString = config?.DATABASE_URL;
 
 export const pool = new Pool({
      connectionString,

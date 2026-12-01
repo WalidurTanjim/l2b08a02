@@ -5,8 +5,9 @@ require('dotenv').config({ path: path.join(process.cwd(), '.env') });
 
 const config = {
      PORT: process.env.PORT,
-     CONNECTION_STRING: process.env.CONNECTION_STRING,
-     JWT_SECRET: process.env.JWT_SECRET
+     DATABASE_URL: process.env.DATABASE_URL,
+     JWT_SECRET: process.env.JWT_SECRET,
+     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN
 }
 
 export default config;

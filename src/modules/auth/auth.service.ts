@@ -37,9 +37,11 @@ const login = async(payload: Login) => {
      }
      // console.log("Result from auth srv:", result);
 
-     const token = jwt.sign({ name: user?.name, email: user?.email, role: user?.role }, config?.JWT_SECRET as string, { expiresIn: '7d' });
+     const secret = config?.JWT_EXPIRES_IN;
 
-     const { password: loginPassword , ...safeUser} = user;
+     const token = jwt.sign({ id: user?.id, role: user?.role }, config?.JWT_SECRET as string, { expiresIn: "7d" });
+
+     const { password: loginPassword, created_at, updated_at, ...safeUser} = user;
 
      return { token, user: safeUser };
 }

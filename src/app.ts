@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import { authRoute } from "./modules/auth/auth.route";
+import { eventRoute } from "./modules/event/event.route";
 
 const app = express();
 
@@ -14,6 +15,9 @@ app.get("/", (req: Request, res: Response) => {
 
 // auth api route
 app.use("/api/v1", authRoute);
+
+// event api route
+app.use("/api/v1/events", eventRoute)
 
 // 404 not found route
 app.use((req: Request, res: Response) => {

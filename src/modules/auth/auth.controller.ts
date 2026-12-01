@@ -34,16 +34,16 @@ const login = async(req: Request, res: Response) => {
           // console.log("Result from auth ctrl:", result);
 
           if(result === null) {
-               return res.status(404).json({
+               return res.status(401).json({
                     success: false,
-                    message: "Wrong email address. Try again"
+                    message: "Invalid email & password"
                })
           }
 
           if(result === false) {
-               return res.status(404).json({
+               return res.status(401).json({
                     success: false,
-                    message: "Wrong password. Try again"
+                    message: "Invalid email & password"
                })
           }
 
