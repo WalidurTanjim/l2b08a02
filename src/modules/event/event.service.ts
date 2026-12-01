@@ -54,8 +54,20 @@ const getEventById = async(id: string) => {
      };
 }
 
+// deleteEvent
+const deleteEvent = async(id: string) => {
+     const result = await pool.query(`DELETE FROM events WHERE id=$1`, [id]);
+
+     if(result?.rowCount === 0) {
+          return null
+     }
+
+     return result 
+}
+
 export const eventService = {
      createEvent,
      getEvents,
      getEventById,
+     deleteEvent,
 }
