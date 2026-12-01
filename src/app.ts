@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import { authRoute } from "./modules/auth/auth.route";
 
 const app = express();
 
@@ -10,6 +11,9 @@ app.use(express.urlencoded());
 app.get("/", (req: Request, res: Response) => {
      res.send("Hello PH_L2B8A2")
 })
+
+// auth api route
+app.use("/api/v1", authRoute);
 
 // 404 not found route
 app.use((req: Request, res: Response) => {

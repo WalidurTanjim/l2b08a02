@@ -23,7 +23,7 @@ const initDB = async (): Promise<void> => {
                          created_at TIMESTAMPTZ DEFAULT NOW(),
                          updated_at TIMESTAMPTZ DEFAULT NOW()
                     )
-               `);
+               `); 
 
           await client.query(`
                     CREATE TABLE IF NOT EXISTS events(
