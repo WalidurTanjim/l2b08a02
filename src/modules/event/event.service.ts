@@ -18,6 +18,14 @@ const createEvent = async(id: string, payload: Event) => {
      return result;
 }
 
+// getEvents
+const getEvents = async() => {
+     const result = await pool.query(`SELECT * FROM events`);
+
+     return result;
+}
+
 export const eventService = {
      createEvent,
+     getEvents,
 }

@@ -5,5 +5,6 @@ import auth from "../../middleware/auth.middleware";
 const router = express.Router();
 
 router.post("/", auth("organizer"), eventController?.createEvent)
+router.get("/", eventController?.getEvents)
 
 export const eventRoute = router;

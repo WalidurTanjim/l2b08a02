@@ -24,6 +24,34 @@ const createEvent = async(req: Request, res: Response) => {
      }
 }
 
+// getEvents 
+const getEvents = async(req: Request, res: Response) => {
+     try{
+          const result = await eventService?.getEvents();
+
+          if(result?.rowCount === 0) {
+               return res.status(404).json({
+                    success: false,
+                    message: "Events not available"
+               })
+          }
+
+          res.status(200).json({
+               success: true,
+               message: "Events retrieved successfully",
+               data: result?.rows
+          })
+     }catch(err: any) {
+          console.error("Create event error:", err); 
+
+          res.status(500).json({
+               success: false,
+               message: err?.message
+          })
+     }
+}
+
 export const eventController = {
      createEvent,
+     getEvents,
 }
