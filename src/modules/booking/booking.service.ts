@@ -80,7 +80,78 @@ const getBookings = async (req_user_id: string) => {
      return new_result;
 };
 
+// cancelBooking
+const cancelBooking = async (booking_id: string, req_user_id: string) => {
+     const booking_id_number = Number(booking_id);
+     const req_user_id_number = Number(req_user_id);
+
+     if (!booking_id || Number.isNaN(booking_id_number) || booking_id_number <= 0) {
+          return "invalid_id";
+     }
+
+     if (!req_user_id || Number.isNaN(req_user_id_number)) {
+          return undefined;
+     }
+
+     const booking_result = await pool.query(
+          `SELECT * FROM bookings WHERE id = $1`,
+          [booking_id_number]
+     );
+
+     if (booking_result?.rows.length === 0) {
+          return null;
+     }
+
+     const booking = booking_result.rows[0];
+
+     if (req_user_id_number !== booking.attendee_id) {
+          return undefined;
+     }
+
+     if (booking.status === "cancelled") {
+          return "conflict";
+     }
+
+     const event_result = await pool.query(
+          `SELECT * FROM events WHERE id = $1`,
+          [booking.event_id]
+     );
+
+     if (event_result?.rows.length === 0) {
+          return null;
+     }
+
+     const event = event_result.rows[0];
+     const eventTime = new Date(event.date).getTime();
+
+     if (Number.isNaN(eventTime) || eventTime <= Date.now()) {
+          return "date_passed";
+     }
+
+     const tickets_booked = Number(booking.tickets_booked);
+     const available_seats = Number(event.available_seats);
+     const new_available_seats = available_seats + tickets_booked;
+
+     const booking_ca_result = await pool.query(
+          `UPDATE bookings
+           SET status = $1, updated_at = NOW()
+           WHERE id = $2 AND attendee_id = $3
+           RETURNING *`,
+          ["cancelled", booking_id_number, req_user_id_number]
+     );
+
+     await pool.query(
+          `UPDATE events
+           SET available_seats = $1, updated_at = NOW()
+           WHERE id = $2`,
+          [new_available_seats, booking.event_id]
+     );
+
+     return booking_ca_result;
+};
+
 export const bookingService = {
      createBooking,
      getBookings,
+     cancelBooking
 }
