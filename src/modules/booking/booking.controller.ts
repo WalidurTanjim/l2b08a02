@@ -3,7 +3,7 @@ import { bookingService } from "./booking.service";
 
 // createBooking
 const createBooking = async(req: Request, res: Response) => {
-     const userID = req?.user?.id;
+     const userID = await req.user?.id;
      const { event_id, tickets_booked } = req?.body;
 
      try{
@@ -56,7 +56,7 @@ const createBooking = async(req: Request, res: Response) => {
 
 // getBookings
 const getBookings = async(req: Request, res: Response) => {
-     const req_user_id = req?.user?.id;
+     const req_user_id = await req.user?.id;
 
      try{
           const result = await bookingService?.getBookings(req_user_id);
@@ -93,7 +93,7 @@ const getBookings = async(req: Request, res: Response) => {
 // cancelBooking
 const cancelBooking = async (req: Request, res: Response) => {
      const booking_id = req?.params?.id;
-     const req_user_id = req?.user?.id;
+     const req_user_id = await req.user?.id;
 
      try {
           const result = await bookingService?.cancelBooking(

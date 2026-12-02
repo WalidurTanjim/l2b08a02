@@ -3,7 +3,7 @@ import { eventService } from "./event.service";
 
 // createEvent
 const createEvent = async(req: Request, res: Response) => {
-     const id = req?.user?.id;
+     const id = await req.user?.id;
 
      try{
           const result = await eventService?.createEvent(id, req?.body);
@@ -81,7 +81,7 @@ const getEventById = async(req: Request, res: Response) => {
 
 // updateEvent
 const updateEvent = async(req: Request, res: Response) => {
-     const userId = req?.user?.id;
+     const userId = await req.user?.id;
      // console.log("UserId :", userId);
 
      try{
