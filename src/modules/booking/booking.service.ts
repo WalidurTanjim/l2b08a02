@@ -35,6 +35,52 @@ const createBooking = async(event_id: string, tickets_booked: string, userId: st
 
 }
 
+// getBookings
+const getBookings = async (req_user_id: string) => {
+     const id_number = Number(req_user_id);
+
+     if (!req_user_id || Number.isNaN(id_number)) {
+          return undefined;
+     }
+
+     const result = await pool.query(
+          `SELECT * FROM bookings WHERE attendee_id = $1 ORDER BY created_at DESC`,
+          [id_number]
+     );
+
+     if (result?.rows.length === 0) {
+          return [];
+     }
+
+     const new_result = await Promise.all(
+          result.rows.map(async (row) => {
+               const { id, event_id, attendee_id, updated_at, ...rest } = row;
+
+               const event = await pool.query(
+                    `SELECT id, title, date, location FROM events WHERE id = $1`,
+                    [event_id]
+               );
+
+               const eventData = event?.rows[0];
+
+               return {
+                    id,
+                    event: {
+                         id: eventData?.id,
+                         title: eventData?.title,
+                         date: eventData?.date,
+                         location: eventData?.location,
+                    },
+                    ...rest,
+               };
+          })
+     );
+
+     console.log("new result:", new_result);
+     return new_result;
+};
+
 export const bookingService = {
      createBooking,
+     getBookings,
 }

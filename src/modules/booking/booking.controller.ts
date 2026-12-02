@@ -45,7 +45,43 @@ const createBooking = async(req: Request, res: Response) => {
 
           // console.log("Booking result form booking ctrl:", result)
      }catch(err: any) {
-          console.error("Get event error:", err); 
+          console.error("Create booking error:", err); 
+
+          res.status(500).json({
+               success: false,
+               message: err?.message
+          })
+     }
+}
+
+// getBookings
+const getBookings = async(req: Request, res: Response) => {
+     const req_user_id = req?.user?.id;
+
+     try{
+          const result = await bookingService?.getBookings(req_user_id);
+
+          if(result === null) {
+               return res.status(404).json({
+                    success: false,
+                    message: "Bookings not found"
+               })
+          }
+
+          if(result === undefined) {
+               return res.status(401).json({
+                    success: false,
+                    message: "Invalid token"
+               })
+          }
+
+          res.status(200).json({
+               success: true,
+               message: "Bookings retrieved successfully", 
+               data: result
+          })
+     }catch(err: any) {
+          console.error("Get bookings error:", err); 
 
           res.status(500).json({
                success: false,
@@ -56,4 +92,5 @@ const createBooking = async(req: Request, res: Response) => {
 
 export const bookingController = {
      createBooking,
+     getBookings,
 }
