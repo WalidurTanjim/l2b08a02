@@ -79,6 +79,53 @@ const getEventById = async(req: Request, res: Response) => {
      }
 }
 
+// updateEvent
+const updateEvent = async(req: Request, res: Response) => {
+     const userId = req?.user?.id;
+     // console.log("UserId :", userId);
+
+     try{
+          const result = await eventService?.updateEvent(req?.params?.id as string, req?.body, userId as string);
+          // console.log("Delete event from event ctrl:", result);
+
+          if(result === null) {
+               return res.status(400).json({
+                    success: false,
+                    message: "validation failed/empty body"
+               })
+          }
+
+          if(result === undefined) {
+               return res.status(403).json({
+                    success: false,
+                    message: "not the owner"
+               })
+          }
+
+          if(result?.rows.length === 0) {
+               res.status(404).json({
+                    success: false,
+                    message: "event not found"
+               })
+          }
+
+          if(result?.rowCount === 1) {
+               res.status(200).json({
+                    success: true,
+                    message: "Event updated successfully",
+                    data: result?.rows[0]
+               })
+          }
+     }catch(err: any) {
+          console.error("Update event error:", err); 
+
+          res.status(500).json({
+               success: false,
+               message: err?.message
+          })
+     }
+}
+
 // deleteEvent
 const deleteEvent = async(req: Request, res: Response) => {
      try{
@@ -111,4 +158,5 @@ export const eventController = {
      getEvents,
      getEventById,
      deleteEvent,
+     updateEvent
 }

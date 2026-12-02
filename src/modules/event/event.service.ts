@@ -1,5 +1,6 @@
 import { pool } from "../../config/db";
 import { Event } from "../../types/event";
+import { UpdateEvent } from "../../types/updateEvent";
 
 // createEvent
 const createEvent = async(id: string, payload: Event) => {
@@ -54,6 +55,32 @@ const getEventById = async(id: string) => {
      };
 }
 
+// updateEvent
+const updateEvent = async(id: string, payload: UpdateEvent, userId: string) => {
+     // console.log("Update event body from srv:", id, payload);
+     
+     if(payload === undefined) {
+          return null;
+     }
+
+     // const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [userId]);
+     // console.log("User:", user);
+
+     const event = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
+     if(userId !== event?.rows[0]?.organizer_id) {
+          return undefined
+     }
+     // console.log("event", event) 
+
+     const { title, description, category, date, location, total_seats, price } = payload;
+
+     const result = await pool.query(`UPDATE events SET title=COALESCE($1, title), description=COALESCE($2, description), category=COALESCE($3, category), date=COALESCE($4, date), location=COALESCE($5, location), total_seats=COALESCE($6, total_seats), price=COALESCE($7, price) WHERE id=$8 RETURNING *`, [title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, price ?? null, id]);
+
+     // console.log("Update event from srv:", result);
+     
+     return result;
+}
+
 // deleteEvent
 const deleteEvent = async(id: string) => {
      const result = await pool.query(`DELETE FROM events WHERE id=$1`, [id]);
@@ -70,4 +97,5 @@ export const eventService = {
      getEvents,
      getEventById,
      deleteEvent,
+     updateEvent
 }
